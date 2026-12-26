@@ -154,7 +154,7 @@ function route(){
   data=d||formData();bgm.pause();sound(false);started=false;said=true;if(got){t=0;goal=0;age=0}else{goal=1;age=99}show();
 }
 function url(){
-  returnBASE+`#c-${data.c}${data.m}-${enc(data.to)}-${enc(data.from)}`+(data.m==4?'-'+enc(data.text):'');
+  return BASE+`#c-${data.c}${data.m}-${enc(data.to)}-${enc(data.from)}`+(data.m==4?'-'+enc(data.text):'');
 }
 async function copy(withText){
   data=formData();show();
