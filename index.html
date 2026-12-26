@@ -160,7 +160,7 @@ async function copy(withText){
   data=formData();show();
   for(const[k,w]of[['to','받는 사람 이름을 적어 주세요.'],['from','보내는 사람 이름을 적어 주세요.'],...(data.m==4?[['text','보낼 메시지를 적어 주세요.']]:[])])if(!data[k]){$('note').textContent=w;$(k).focus();return}
   const u=url();$('out').hidden=false;$('link').value=u;
-  const s=withText?`${toLine(data)} 새해 카드를 보냅니다. 링크를 눌러 카드를 펼쳐 보세요.\n${u}`:u;
+  const s=withText?`${toLine(data)} 새해 카드가 도착했습니다. 링크를 눌러서 카드를 확인해보세요!\n${u}`:u;
   try{await navigator.clipboard.writeText(s);$('note').textContent='복사했습니다. 대화창에 붙여 넣으세요.'}
   catch{$('link').focus();$('link').select();$('note').textContent='자동 복사가 막혀 있어요. 아래 링크를 길게 눌러 복사하세요.'}
 }
