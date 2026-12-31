@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2027 붉은 양 새해 열차</title>
+<meta name="description" content="탑승하기를 누르면 새해로 출발합니다.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2027 새해 열차">
+<meta property="og:title" content="2027년 새해 열차 승차권이 도착했습니다">
+<meta property="og:description" content="탑승하기를 누르면 새해로 출발합니다.">
+<meta property="og:url" content="https://breadtwo.github.io/newyear/train/">
+<meta property="og:image" content="https://breadtwo.github.io/newyear/train/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/lamb.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Song+Myung&family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{--ink:#1d1512;--paper:#f4e8cd;--red:#c8321f;--gold:#f2c14e;--trim:#8e1b12;
+--brush:"East Sea Dokdo","Nanum Brush Script",cursive;--myung:"Song Myung","Gowun Batang",AppleMyungjo,Batang,serif;--body:"Gowun Batang",AppleMyungjo,Batang,serif;
+--cw:max(100vw,93vh);--dash:78%}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#05070d;color:var(--paper);color-scheme:dark;font:17px/1.6 var(--body);overflow:hidden;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:3px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* 앞유리 너머 화면 */
+#screen{position:fixed;left:0;right:0;top:-8%;height:102%;overflow:hidden;will-change:transform}
+#screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s;background:#05070d center/cover}
+#screen video.on{opacity:1}
+#screen video.flip{transform:scaleX(-1)}
+@media(min-aspect-ratio:1/1){#screen video.near{transform-origin:50% 100%;transform:scale(1.14)}}
+#shade{position:fixed;inset:0;background:linear-gradient(#0000 78%,#05070d 96%);pointer-events:none}
+#dim{position:fixed;inset:0;background:#04060c;opacity:0;transition:opacity .5s;pointer-events:none}
+#dim.on{opacity:.42}
+#veil{position:fixed;inset:0;background:#04060c;opacity:0;pointer-events:none}
+#flash{position:fixed;inset:0;background:#fff3d6;opacity:0;pointer-events:none}
+@media(max-aspect-ratio:1/1){#screen{top:-5%;height:83%}#shade{background:linear-gradient(#0000 64%,#05070d 77%)}}
+
+/* 붉은 양 열차 앞자리 */
+#seat{position:fixed;left:50%;top:var(--dash);width:var(--cw);height:0;margin-left:calc(var(--cw)/-2);will-change:transform;pointer-events:none}
+#seat img{position:absolute;display:block}
+.dash{left:0;top:0;width:100%}
+#lamb{position:absolute;left:50%;bottom:-4px;width:15.5%;margin-left:-7.75%;will-change:transform;transform-origin:50% 100%}
+#lamb img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+#lamb span{position:absolute;inset:auto 0 0;height:0;transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 0}
+#lamb .front,#lamb.look .back{opacity:0;transform:scaleX(.7)}#lamb.look .front{opacity:1;transform:none}
+.lit{opacity:0;will-change:opacity}
+#plate{position:absolute;left:41%;width:18.4%;top:calc(var(--cw)*.0265);height:calc(var(--cw)*.053);display:flex;align-items:center;justify-content:center;font:400 calc(var(--cw)*.025)/1 var(--myung);color:var(--gold);white-space:nowrap}
+#seat::after{content:"";position:absolute;left:0;top:calc(var(--cw)*.166);width:100%;height:40vh;background:#120404}
+@media(max-aspect-ratio:1/1){#lamb{width:25%;margin-left:-12.5%}}
+
+/* 승차권 */
+#ticket{position:fixed;left:50%;top:clamp(16px,7vh,80px);transform:translateX(-50%);width:min(680px,calc(100vw - 32px));display:grid;grid-template-columns:minmax(0,1fr) 150px;color:var(--ink);background:var(--paper);background-image:repeating-linear-gradient(93deg,#0000 0 9px,#b98d4a14 9px 10px),repeating-linear-gradient(2deg,#0000 0 13px,#b98d4a12 13px 14px);border-radius:6px;box-shadow:0 30px 60px #000a;transition:transform .7s cubic-bezier(.6,-.2,.8,.4),opacity .6s}
+#ticket.go{transform:translate(-50%,-130vh) rotate(-5deg);opacity:0;pointer-events:none}
+#ticket form{padding:26px 30px 28px}
+#ticket h1{font:400 clamp(38px,6.4vw,52px)/1.05 var(--myung);margin:0 0 6px}
+#ticket p{margin:0 0 16px}
+#ticket label{display:block;font-weight:700;margin-bottom:4px}
+.row{display:flex;gap:10px}
+#who{flex:1;min-height:52px;font:400 24px/1 var(--myung);background:#fffaf0;border:2px solid var(--ink);border-radius:3px;padding:0 14px;color:var(--ink)}
+#who::placeholder{color:#7d6c5c}
+#ride{background:var(--red);color:#fff7e6;padding:0 24px;font:400 22px/1 var(--myung);min-height:52px;white-space:nowrap}
+#ride:hover{background:#a92716}
+#ride:disabled{background:#8a6a5c;cursor:progress}
+#ticket #guest{margin:0 0 14px;font:400 clamp(30px,5vw,40px)/1.2 var(--myung);color:var(--ink);overflow-wrap:anywhere}
+#ticket.guest label,#ticket.guest #who,#ticket.guest #send{display:none}#ticket.guest #ride{flex:1 1 100%;min-height:60px;font-size:26px}
+#send{width:100%;margin-top:10px;background:none;border:2px solid var(--red);color:#a92716;font:400 19px/1 var(--myung)}
+#send:hover{background:#c8321f1a}
+#ticket #sent{margin:8px 0 0;font-size:16px;line-height:1.4}
+#url{width:100%;min-height:44px;margin-top:6px;padding:0 10px;font-size:16px;color:var(--ink);background:#fffaf0;border:1px solid var(--ink);border-radius:3px}
+#ticket #err{color:#a92716;font-weight:700;margin:8px 0 0}
+#stub{background:var(--red);color:#ffefcf;border-radius:0 6px 6px 0;border-left:3px dashed var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 8px;text-align:center}
+#stub b{font:400 58px/.95 var(--myung)}
+#stub span{font-size:15px;line-height:1.4}
+@media(max-width:560px){#ticket{top:72px;grid-template-columns:minmax(0,1fr)}#ticket form{padding:20px 20px 22px}#stub{border-radius:0 0 6px 6px;border-left:0;border-top:3px dashed var(--paper);flex-direction:row;gap:18px;padding:10px 16px}#stub b{font-size:36px}.row{flex-wrap:wrap}#who,#ride{flex:1 1 100%}}
+
+/* 탑승 안내 */
+#board{position:fixed;left:0;right:0;top:clamp(40px,15vh,150px);text-align:center;padding:0 20px;opacity:0;transform:translateY(16px);transition:.45s;pointer-events:none}
+#board.on{opacity:1;transform:none}
+#board p{display:inline-block;max-width:100%;overflow-wrap:anywhere;margin:0;background:var(--paper);color:var(--ink);font:400 clamp(30px,5.4vw,58px)/1.25 var(--myung);padding:.5em 1em;border-block:10px solid var(--trim);box-shadow:0 0 0 3px var(--gold),0 24px 50px #000a}
+#board b{font-weight:400}
+#board.long p{font-size:clamp(23px,5vw,54px)}#ticket p{text-wrap:balance}
+
+/* 출발 시계 (현판) */
+#sign{position:fixed;left:50%;top:clamp(30px,11vh,120px);width:min(480px,calc(100vw - 48px));padding:16px 20px 14px;text-align:center;background:#17110f;color:var(--gold);border:7px solid var(--trim);outline:3px solid var(--gold);outline-offset:-1px;border-radius:3px;box-shadow:0 14px 34px #000b;opacity:0;transform:translate(-50%,-24px);transition:.4s;pointer-events:none}
+#sign.on{opacity:1;transform:translate(-50%,0)}
+#sign div{font:400 28px/1.2 var(--myung)}
+#sign p{margin:2px 0 0;font-size:16px;color:#e9d9b5}
+.clock{display:flex;justify-content:center;font-variant-numeric:tabular-nums}
+.clock i{font-style:normal;width:.56em;text-align:center}.clock i.c{width:.3em}
+#sign .clock{font:400 clamp(58px,9vw,92px)/1 var(--myung);color:#fff4d8;margin-top:6px}
+
+/* 도착: 가운데 도시 이름, 3 2 1 */
+#arrive{position:fixed;left:0;right:0;top:3vh;height:57vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:0 16px;pointer-events:none;color:#fff8e6;text-shadow:0 2px 6px #000b,0 6px 34px #000c}
+#city{font:400 min(18vw,19vh)/.9 var(--brush);opacity:0;transform:scale(1.25);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#city.on{opacity:1;transform:none}
+#city small{display:block;font:400 .27em/1.4 var(--myung);margin-bottom:.35em}
+#count{height:27vh;display:flex;align-items:center;justify-content:center;font:400 min(46vh,92vw)/.6 var(--brush);color:var(--gold)}
+#count b{font-weight:400;animation:beat 1s both}
+@keyframes beat{0%{opacity:0;transform:scale(2.1)}18%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(.94)}100%{opacity:0;transform:scale(.7)}}
+#when{order:-1;margin-bottom:.5vh;font:400 clamp(19px,2.2vw,26px)/1.3 var(--myung);opacity:0;transition:opacity .3s}#when.on{opacity:1}
+
+@media(max-aspect-ratio:1/1){#arrive{top:12vh;height:52vh}#count{height:25vh}}
+@media(max-height:520px){#lamb{left:26%}#route{display:none!important}#ticket{top:8px}#ticket form{padding:12px 20px}#ticket h1{font-size:30px}#ticket p{margin-bottom:6px}#end{top:4vh}#end h2{font-size:34px}#end p{font-size:15px}#board p{font-size:26px}#sign{top:10px;padding:6px 16px}#sign .clock{font-size:46px}#now .clock{font-size:28px}#now p{font-size:15px}#city small{font-size:.32em}}
+
+/* 자정 이후 위쪽 한 줄 */
+#now{position:fixed;left:0;right:0;top:0;background:linear-gradient(#02040acc,#02040a80 55%,#0000);padding-bottom:34px!important;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;color:#fff8e6;text-shadow:0 1px 4px #000c,0 2px 16px #000c;padding:max(14px,2vh) 16px 0}
+#now.on{opacity:1}
+#now .clock{font:400 clamp(38px,4.6vw,60px)/1.05 var(--myung);color:var(--gold)}
+#now p{margin:0;font:400 clamp(18px,1.9vw,23px)/1.35 var(--myung)}
+@media(max-width:760px){#now{padding-top:64px}}
+
+#tools{position:fixed;right:16px;top:16px}
+#tools button{background:#17110fcc;color:var(--paper);padding:0 14px;font-size:15px}
+#tools button:hover{background:var(--trim)}
+#route{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 10px max(4px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#080504e6 60%);opacity:0;pointer-events:none;transition:opacity .5s}
+#route.on{opacity:1;pointer-events:auto}
+#route button{flex:0 1 104px;background:none;color:#f4e8cdcc;font-size:14px;line-height:1.2;padding:20px 0 0;position:relative;min-height:48px;white-space:nowrap}
+#route button::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:#f4e8cd55}
+#route button::after{content:"";position:absolute;left:50%;top:5px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+#route .now{color:#fff}#route .now::after{background:var(--red);border-color:var(--gold)}
+
+
+/* 새해 인사 */
+#end{position:fixed;left:0;right:0;top:9vh;text-align:center;color:var(--ink);padding:0 20px;opacity:0;transform:translateY(20px);transition:1.4s;pointer-events:none}
+#end.on{opacity:1;transform:none;pointer-events:auto}
+#end h2{font:400 clamp(46px,6.2vw,96px)/1 var(--brush);margin:0 0 .22em;text-wrap:balance}
+#end h2,#end>p{color:#000} /* 해돋이 위에서도 읽히도록 검은 글씨에 하얀 테두리 */
+#end h2{text-shadow:0.075em 0 0 #fff,0.071em 0.023em 0 #fff,0.061em 0.044em 0 #fff,0.044em 0.061em 0 #fff,0.023em 0.071em 0 #fff,0 0.075em 0 #fff,-0.023em 0.071em 0 #fff,-0.044em 0.061em 0 #fff,-0.061em 0.044em 0 #fff,-0.071em 0.023em 0 #fff,-0.075em 0 0 #fff,-0.071em -0.023em 0 #fff,-0.061em -0.044em 0 #fff,-0.044em -0.061em 0 #fff,-0.023em -0.071em 0 #fff,0em -0.075em 0 #fff,0.023em -0.071em 0 #fff,0.044em -0.061em 0 #fff,0.061em -0.044em 0 #fff,0.071em -0.023em 0 #fff}
+#end>p{text-shadow:0.130em 0 0 #fff,0.120em 0.050em 0 #fff,0.092em 0.092em 0 #fff,0.050em 0.120em 0 #fff,0 0.130em 0 #fff,-0.050em 0.120em 0 #fff,-0.092em 0.092em 0 #fff,-0.120em 0.050em 0 #fff,-0.130em 0 0 #fff,-0.120em -0.050em 0 #fff,-0.092em -0.092em 0 #fff,-0.050em -0.120em 0 #fff,0em -0.130em 0 #fff,0.050em -0.120em 0 #fff,0.092em -0.092em 0 #fff,0.120em -0.050em 0 #fff,0 0 .5em #fff}
+#end p{font-size:clamp(17px,1.7vw,21px);font-weight:700;line-height:1.65;margin:0 auto;max-width:34em;text-wrap:balance}
+#end div{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#end div p{flex:0 1 auto;max-width:100%;margin:0 12% 2px;padding:8px 16px;background:#17110fe6;color:var(--paper);border-radius:3px;font-size:16px;line-height:1.4;font-weight:400}
+#end button{padding:0 22px;background:var(--paper);color:var(--ink);font:400 18px/1 var(--myung)}
+#end div{opacity:0;visibility:hidden;transition:opacity .8s}#end.told div{opacity:1;visibility:visible}
+#end button:disabled{cursor:progress}#end button+button{background:var(--red);color:#fff7e6}
+@media(min-aspect-ratio:1/1){#end br{display:none}}
+@media(max-aspect-ratio:1/1){#end{top:max(66px,8vh)}#end p{line-height:1.5}#end h2{font-size:clamp(34px,11.4vw,96px)}}
+</style>
+</head>
+<body>
+<div id="screen" role="img" aria-label="열차 앞자리에서 바라본 풍경"></div>
+<div id="shade"></div><div id="dim"></div><div id="flash"></div><div id="veil"></div>
+<div id="seat" aria-hidden="true">
+  <div id="lamb" class="look"><span class="back"><img src="media/lamb-back.webp" alt=""><img class="lit" src="media/lamb-back-lit.webp" alt=""></span><span class="front"><img src="media/lamb.webp" alt=""><img class="lit" src="media/lamb-lit.webp" alt=""></span></div>
+  <img class="dash" src="media/dash.webp" alt=""><img class="dash lit" src="media/dash-lit.webp" alt="">
+  <div id="plate"></div>
+</div>
+
+<div id="now"><div class="clock">12:00:00</div><p></p></div>
+<div id="arrive"><div id="city"></div><div id="count" aria-live="assertive"></div><div id="when"></div></div>
+<div id="board" aria-live="polite"><p><b id="n1"></b>님이<br>2027년 열차에 탑승하셨습니다</p></div>
+<div id="sign"><div>새해 열차 출발까지</div><p>2026년 12월 31일</p><div class="clock"></div></div>
+
+<main id="ticket">
+  <form id="f">
+    <h1>새해 열차 승차권</h1>
+    <p>맨 앞자리에 앉아 시드니, 서울, 런던의 자정을 지나<br>2027년 첫 해돋이에 도착합니다.</p>
+    <p id="guest" hidden></p>
+    <label for="who">이름을 넣어주세요</label>
+    <div class="row"><input id="who" name="who" maxlength="12" autocomplete="off"><button id="ride">탑승하기</button></div>
+    <button type="button" id="send">이 이름으로 보내기</button>
+    <p id="sent" role="status" hidden></p><input id="url" aria-label="보낼 링크" readonly hidden>
+    <p id="err" role="alert" hidden>승차권에 이름을 적어 주세요.</p>
+  </form>
+  <div id="stub"><b>2027</b><span>정미년<br>붉은 양의 해</span></div>
+</main>
+<nav id="route" aria-label="노선도"></nav>
+<section id="end"><h2><span id="n2"></span>님, <br>2027년 새해가 밝았습니다</h2>
+  <p>붉은 양의 해 정미년, 걸음마다 따뜻한 볕이 들고 품으신 뜻이 환하게 피어나는 한 해가 되기를 바랍니다. 새해 복 많이 받으세요.</p>
+  <div><p id="where" role="status" hidden></p><button id="again">다시 보기</button><button id="save" hidden>동영상으로 받기</button></div></section>
+<div id="tools"><button id="snd" aria-pressed="true">소리 끄기</button></div>
+<script src="sound.js"></script>
+<script src="ride.js"></script>
+<script src="save.js"></script>
+</body>
+</html>
