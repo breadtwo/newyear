@@ -108,8 +108,10 @@ $('route').onclick = e => { const k = +e.target.dataset.k; if (k) seek(legs[k].a
 function seek(v) { T = v; stall = 0; seen.town = seen.sec = null; sounding = ''; Sound.hush(); }
 
 /* ── 탑승 ── */
-const tidy = () => $('who').value.trim().replace(/\s*님$/, ''), plate = () => { $('plate').textContent = name ? name + '님' : '새해역'; $('plate').style.fontSize = name.length > 8 ? 'calc(var(--cw)*.0125)' : name.length > 5 ? 'calc(var(--cw)*.0165)' : ''; };
-function ride(at = 0) { $('n1').textContent = $('n2').textContent = name; cls('board', 'long', name.length > 7); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
+const tidy = () => $('who').value.trim(), plate = () => { $('plate').textContent = name || '새해역'; $('plate').style.fontSize = name.length > 9 ? 'calc(var(--cw)*.0125)' : name.length > 6 ? 'calc(var(--cw)*.0165)' : ''; };
+// 이름은 적은 그대로 씁니다. '이/가'만 끝소리에 맞춥니다.
+const josa = v => { const c = v.at(-1), n = c.charCodeAt(0) - 0xac00; return (n >= 0 && n < 11172 ? n % 28 : /[0136-8b-df-hj-np-tv-xz]/i.test(c)) ? '이' : '가'; };
+function ride(at = 0) { $('josa').textContent = josa(name); $('n1').textContent = $('n2').textContent = name; cls('board', 'long', name.length > 8); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
 $('f').onsubmit = e => { e.preventDefault(); const v = tidy(); $('err').hidden = !!v; if (!v) return $('who').focus(); name = v; $('who').blur(); Sound.init(); unlock(); ride(jump); jump = 0; };
 $('who').oninput = () => { $('err').hidden = $('sent').hidden = $('url').hidden = true; name = tidy(); plate(); };
 $('again').onclick = () => { Sound.init(); unlock(); ride(); };
@@ -117,21 +119,21 @@ $('snd').onclick = () => { const on = Sound.toggle(); $('snd').textContent = on 
 
 /* ── 보내기: 이름을 담은 링크. 받는 분은 이름이 적힌 승차권에서 탑승하기만 누르면 됩니다. ── */
 const HOME = window.claude || location.protocol !== 'https:' ? 'https://claude.ai/artifact/HSut4dekiPpp2sevSucPwL' : location.origin + location.pathname; // 이 연하장의 주소
-const pack = s => 'n-' + [...Array(s.length)].map((_, i) => s.charCodeAt(i).toString(16).padStart(4, '0')).join(''); // 주소에는 영문과 숫자만 쓸 수 있어 글자 번호로 적습니다.
+const pack = s => 'm-' + [...Array(s.length)].map((_, i) => s.charCodeAt(i).toString(16).padStart(4, '0')).join(''); // 주소에는 영문과 숫자만 쓸 수 있어 글자 번호로 적습니다.
 const address = v => `${HOME}#${pack(v)}`;
-const unpack = h => /^#n-([0-9a-f]{4}){1,12}(-s)?$/.test(h) ? h.slice(3).replace('-s', '').match(/.{4}/g).map(x => String.fromCharCode(parseInt(x, 16))).join('').trim() : '';
+const unpack = h => /^#[nm]-([0-9a-f]{4}){1,13}(-s)?$/.test(h) ? h.slice(3).replace('-s', '').match(/.{4}/g).map(x => String.fromCharCode(parseInt(x, 16))).join('').trim() + (h[1] === 'n' ? '님' : '') : ''; // n-: '님'이 저절로 붙던 때 보낸 링크
 $('send').onclick = async () => {
   const v = tidy(); $('err').hidden = !!v; if (!v) return $('who').focus();
   const url = address(v), say = s => { $('sent').textContent = s; $('sent').hidden = false; };
-  try { await navigator.clipboard.writeText(`${v}님, 2027년 새해 열차 승차권이 도착했습니다.\n${url}`); $('url').hidden = true; say(`${v}님께 보낼 링크를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.`); }
+  try { await navigator.clipboard.writeText(`${v}, 2027년 새해 열차 승차권이 도착했습니다.\n${url}`); $('url').hidden = true; say(`${v} 이름으로 보낼 링크를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.`); }
   catch { $('url').value = url; $('url').hidden = false; $('url').select(); say('아래 링크를 길게 눌러 복사한 뒤 보내 주세요.'); }
 };
 let jump = 0;
-function invited() { const v = unpack(location.hash); if (!v || T >= 0) return; $('who').value = v; name = tidy(); plate(); $('guest').textContent = name + '님'; $('guest').hidden = false; $('ticket').classList.add('guest'); if (/-s$/.test(location.hash)) { jump = legs[LAST].arrive + FIN; $('ride').textContent = '동영상 받으러 가기'; } /* -s: 카톡에서 저장하려고 넘어온 경우라 마지막 화면으로 바로 갑니다. */ /* 받는 분은 이름을 고칠 수 없고 탑승하기만 누릅니다. */ $('err').hidden = $('sent').hidden = $('url').hidden = true; }
+function invited() { const v = unpack(location.hash); if (!v || T >= 0) return; $('who').value = v; name = tidy(); plate(); $('guest').textContent = name; $('guest').hidden = false; $('ticket').classList.add('guest'); if (/-s$/.test(location.hash)) { jump = legs[LAST].arrive + FIN; $('ride').textContent = '동영상 받으러 가기'; } /* -s: 카톡에서 저장하려고 넘어온 경우라 마지막 화면으로 바로 갑니다. */ /* 받는 분은 이름을 고칠 수 없고 탑승하기만 누릅니다. */ $('err').hidden = $('sent').hidden = $('url').hidden = true; }
 addEventListener('hashchange', invited);
 
 let last = 0; const loop = now => { const dt = Math.min(.4, (now - last) / 1000 || 0); last = now; frame(dt); if (!rec) requestAnimationFrame(loop); };
-window.card = { address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
+window.card = { josa, address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
 plate(); stock(0); invited();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ name: $('who').value, T }));
 const boot = d => { if (d?.name) { $('who').value = d.name; name = tidy(); plate(); if (d.T >= 0) ride(d.T); } requestAnimationFrame(loop); };

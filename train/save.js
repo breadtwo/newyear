@@ -15,27 +15,27 @@ function line(c, parts, x, y, font, max, rim = 0) { // [글자, 색] 조각들�
   for (const [s, color] of parts) { c.fillStyle = color; c.fillText(s, at, base); at += c.measureText(s).width; } c.restore();
 }
 function plate(c, T, name) {
-  const p = card.pose(T, card.scene(T).move), size = name.length > 8 ? .0125 : name.length > 5 ? .0165 : .025;
+  const p = card.pose(T, card.scene(T).move), size = name.length > 9 ? .0125 : name.length > 6 ? .0165 : .025;
   c.save(); c.translate(W / 2 + p.sx, H * .78 + p.sy); c.rotate(p.roll * Math.PI / 180);
-  line(c, [[name + '님', '#f2c14e']], CW * .002, CW * .053, `400 ${CW * size}px ${MYUNG}`, CW * .17); c.restore();
+  line(c, [[name, '#f2c14e']], CW * .002, CW * .053, `400 ${CW * size}px ${MYUNG}`, CW * .17); c.restore();
 }
 function board(c, T, name) {
   const [on, off] = card.BOARD, a = T < (on + off) / 2 ? ease((T - on) / .45) : 1 - ease((T - off) / .45); if (a <= 0) return;
-  const f = name.length > 7 ? 23 : 30, h = f * 1.25, x = 20, y = 96 + (1 - a) * 16, w = W - 40, tall = 20 + f + h * 3;
+  const f = name.length > 8 ? 23 : 30, h = f * 1.25, x = 20, y = 96 + (1 - a) * 16, w = W - 40, tall = 20 + f + h * 3;
   c.save(); c.globalAlpha = a; c.shadowColor = '#000a'; c.shadowBlur = 50; c.shadowOffsetY = 48; c.fillStyle = '#f2c14e'; c.fillRect(x - 3, y - 3, w + 6, tall + 6); c.shadowColor = 'transparent';
   c.fillStyle = '#8e1b12'; c.fillRect(x, y, w, tall); c.fillStyle = '#f4e8cd'; c.fillRect(x, y + 10, w, tall - 20);
-  [[[name, '#1d1512'], ['님이', '#1d1512']], [['2027년 열차에', '#1d1512']], [['탑승하셨습니다', '#1d1512']]].forEach((p, i) => line(c, p, W / 2, y + 10 + f / 2 + h * (i + .5), `400 ${f}px ${MYUNG}`, w - f * 1.6)); c.restore();
+  [[[name, '#1d1512'], [card.josa(name), '#1d1512']], [['2027년 열차에', '#1d1512']], [['탑승하셨습니다', '#1d1512']]].forEach((p, i) => line(c, p, W / 2, y + 10 + f / 2 + h * (i + .5), `400 ${f}px ${MYUNG}`, w - f * 1.6)); c.restore();
 }
 function finale(c, T, name) {
   const a = ease((T - card.legs.at(-1).arrive - card.FIN) / 1.4); if (a <= 0) return; const f = W * .114, y = 66 + (1 - a) * 20;
-  c.save(); c.globalAlpha = a; line(c, [[name + '님,', '#000']], W / 2, y + f / 2, `400 ${f}px ${BRUSH}`, W - 40, f * .075); line(c, [['2027년 새해가 밝았습니다', '#000']], W / 2, y + f * 1.5, `400 ${f}px ${BRUSH}`, W - 40, f * .075); c.restore();
+  c.save(); c.globalAlpha = a; line(c, [[name + ',', '#000']], W / 2, y + f / 2, `400 ${f}px ${BRUSH}`, W - 40, f * .075); line(c, [['2027년 새해가 밝았습니다', '#000']], W / 2, y + f * 1.5, `400 ${f}px ${BRUSH}`, W - 40, f * .075); c.restore();
 }
 function paint(c, T, name) { c.setTransform(SCALE, 0, 0, SCALE, 0, 0); plate(c, T, name); board(c, T, name); finale(c, T, name); c.setTransform(1, 0, 0, 1, 0, 0); }
 
 /* ── 만들기 ── */
 async function make(name, tell) {
   const get = async () => { const r = await fetch('media/card.mp4'); if (!r.ok) throw Error('card.mp4 ' + r.status); return r.blob(); };
-  const text = name + '님이,2027년 열차에 탑승하셨습니다 새해가 밝았습니다';
+  const text = name + '이가,2027년 열차에 탑승하셨습니다 새해가 밝았습니다';
   const [M, base] = await Promise.all([import(LIB), get(), document.fonts.load(`400 30px "Song Myung"`, text), document.fonts.load(`400 40px "East Sea Dokdo"`, text)]);
   const input = new M.Input({ source: new M.BlobSource(base), formats: [M.MP4] }), vt = await input.getPrimaryVideoTrack(), at = await input.getPrimaryAudioTrack(), total = await vt.computeDuration();
   const cv = document.createElement('canvas'); cv.width = W * SCALE; cv.height = H * SCALE; const c = cv.getContext('2d', { alpha: false });
@@ -64,7 +64,7 @@ const web = async (blob, name) => {
 };
 const link = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 async function save() {
-  try { await saver(done.blob, `2027 새해 열차 - ${done.name}님.mp4`); label('다시 저장하기'); tip(WHERE()); }
+  try { await saver(done.blob, `2027 새해 열차 - ${done.name}.mp4`); label('다시 저장하기'); tip(WHERE()); }
   catch (e) { label('동영상 저장하기'); tip(e?.code === 'declined' ? '저장을 취소했습니다. 다시 누르면 저장할 수 있습니다.' : '이 화면에서는 저장되지 않습니다. 사파리나 크롬에서 열어 주세요.'); }
 }
 b.onclick = async () => {
