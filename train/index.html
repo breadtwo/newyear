@@ -155,13 +155,13 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:3px}
 
 <div id="now"><div class="clock">12:00:00</div><p></p></div>
 <div id="arrive"><div id="city"></div><div id="count" aria-live="assertive"></div><div id="when"></div></div>
-<div id="board" aria-live="polite"><p><b id="n1"></b><span id="josa">이</span><br>2027년 열차에 탑승하셨습니다</p></div>
+<div id="board" aria-live="polite"><p><b id="n1"></b><span id="josa">이</span><br><span id="said">2027년 열차에 탑승하셨습니다</span></p></div>
 <div id="sign"><div>새해 열차 출발까지</div><p>2026년 12월 31일</p><div class="clock"></div></div>
 
 <main id="ticket">
   <form id="f">
     <h1>새해 열차 승차권</h1>
-    <p>맨 앞자리에 앉아 시드니, 서울, 런던의 자정을 지나<br>2027년 첫 해돋이에 도착합니다.</p>
+    <p>맨 앞자리에 앉아 시드니와 서울의 자정을 지나<br>2027년 첫 해돋이에 도착합니다.</p>
     <p id="guest" hidden></p>
     <label for="who">이름을 넣어주세요</label>
     <div class="row"><input id="who" name="who" maxlength="12" autocomplete="off"><button id="ride">탑승하기</button></div>
@@ -172,7 +172,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:3px}
   <div id="stub"><b>2027</b><span>정미년<br>붉은 양의 해</span></div>
 </main>
 <nav id="route" aria-label="노선도"></nav>
-<section id="end"><h2><span id="n2"></span>, <br>2027년 새해가 밝았습니다</h2>
+<section id="end"><h2><span id="n2"></span> <br>2027년 새해가 밝았습니다</h2>
   <p>붉은 양의 해 정미년, 걸음마다 따뜻한 볕이 들고 품으신 뜻이 환하게 피어나는 한 해가 되기를 바랍니다. 새해 복 많이 받으세요.</p>
   <div><p id="where" role="status" hidden></p><button id="again">다시 보기</button><button id="save" hidden>동영상으로 받기</button></div></section>
 <div id="tools"><button id="snd" aria-pressed="true">소리 끄기</button></div>

@@ -5,12 +5,11 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // lead: 자정 순간이 영상의 몇 초인지 / x: 세로 화면에서 훑는 가로 위치(%)
-// 순서는 실제로 새해가 오는 차례: 시드니(UTC+11), 서울(UTC+9), 런던(UTC+0)
+// 순서는 실제로 새해가 오는 차례: 시드니(UTC+11), 서울(UTC+9)
 const PLACES = [
   { id: 'station' },
   { id: 'sydney', nation: '호주', city: '시드니', name: '시드니', hello: 'Happy New Year', x: [33, 47] },
   { id: 'seoul', nation: '대한민국', city: '서울 종로', name: '보신각', hello: '제야의 종이 울립니다', lead: 2.7, len: 5.3, x: [50, 58] },
-  { id: 'london', nation: '영국', city: '런던', name: '런던', hello: 'Happy New Year', x: [48, 62] },
   { id: 'dawn', x: [60, 60] }];
 const LAST = PLACES.length - 1;
 
@@ -109,9 +108,15 @@ function seek(v) { T = v; stall = 0; seen.town = seen.sec = null; sounding = '';
 
 /* ── 탑승 ── */
 const tidy = () => $('who').value.trim(), plate = () => { $('plate').textContent = name || '새해역'; $('plate').style.fontSize = name.length > 9 ? 'calc(var(--cw)*.0125)' : name.length > 6 ? 'calc(var(--cw)*.0165)' : ''; };
-// 이름은 적은 그대로 씁니다. '이/가'만 끝소리에 맞춥니다.
-const josa = v => { const c = v.at(-1), n = c.charCodeAt(0) - 0xac00; return (n >= 0 && n < 11172 ? n % 28 : /[0136-8b-df-hj-np-tv-xz]/i.test(c)) ? '이' : '가'; };
-function ride(at = 0) { $('josa').textContent = josa(name); $('n1').textContent = $('n2').textContent = name; cls('board', 'long', name.length > 8); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
+// 이름은 적은 그대로 쓰고, 뒤에 오는 말만 맞춥니다.
+// '모연택' → 모연택이 … 탑승하셨습니다 / '친구에게' → 친구에게 … 승차권이 도착했습니다 / '친구야', '민수!' → … 열차가 출발합니다
+function words(v) {
+  const core = v.replace(/[^\p{L}\p{N}]+$/u, '') || v, stop = /[!?.,~…]$/.test(v), c = core.at(-1), n = c.charCodeAt(0) - 0xac00, to = /(에게|한테|께)$/.test(core);
+  const josa = (n >= 0 && n < 11172 ? n % 28 : /[0136-8b-df-hj-np-tv-xz]/i.test(c)) ? '이' : '가';
+  const [tail, l1, l2] = to ? ['', '2027년 승차권이', '도착했습니다'] : /께서$/.test(core) ? ['', '2027년 열차에', '탑승하셨습니다'] : stop || /야$/.test(core) ? ['', '2027년 열차가', '출발합니다'] : [josa, '2027년 열차에', '탑승하셨습니다'];
+  return { tail, l1, l2, to, call: v + (stop ? '' : ',') };
+}
+function ride(at = 0) { const w = words(name); $('n1').textContent = name; $('josa').textContent = w.tail; $('said').textContent = `${w.l1} ${w.l2}`; $('n2').textContent = w.call; cls('board', 'long', name.length > 8); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
 $('f').onsubmit = e => { e.preventDefault(); const v = tidy(); $('err').hidden = !!v; if (!v) return $('who').focus(); name = v; $('who').blur(); Sound.init(); unlock(); ride(jump); jump = 0; };
 $('who').oninput = () => { $('err').hidden = $('sent').hidden = $('url').hidden = true; name = tidy(); plate(); };
 $('again').onclick = () => { Sound.init(); unlock(); ride(); };
@@ -125,7 +130,7 @@ const unpack = h => /^#[nm]-([0-9a-f]{4}){1,13}(-s)?$/.test(h) ? h.slice(3).repl
 $('send').onclick = async () => {
   const v = tidy(); $('err').hidden = !!v; if (!v) return $('who').focus();
   const url = address(v), say = s => { $('sent').textContent = s; $('sent').hidden = false; };
-  try { await navigator.clipboard.writeText(`${v}, 2027년 새해 열차 승차권이 도착했습니다.\n${url}`); $('url').hidden = true; say(`${v} 이름으로 보낼 링크를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.`); }
+  try { await navigator.clipboard.writeText(`${words(v).to ? v : words(v).call} 2027년 새해 열차 승차권이 도착했습니다.\n${url}`); $('url').hidden = true; say(`보낼 링크를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.`); }
   catch { $('url').value = url; $('url').hidden = false; $('url').select(); say('아래 링크를 길게 눌러 복사한 뒤 보내 주세요.'); }
 };
 let jump = 0;
@@ -133,7 +138,7 @@ function invited() { const v = unpack(location.hash); if (!v || T >= 0) return; 
 addEventListener('hashchange', invited);
 
 let last = 0; const loop = now => { const dt = Math.min(.4, (now - last) / 1000 || 0); last = now; frame(dt); if (!rec) requestAnimationFrame(loop); };
-window.card = { josa, address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
+window.card = { words, address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
 plate(); stock(0); invited();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ name: $('who').value, T }));
 const boot = d => { if (d?.name) { $('who').value = d.name; name = tidy(); plate(); if (d.T >= 0) ride(d.T); } requestAnimationFrame(loop); };
