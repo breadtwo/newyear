@@ -34,7 +34,7 @@ function paint(c, T, name) { c.setTransform(SCALE, 0, 0, SCALE, 0, 0); plate(c, 
 
 /* ── 만들기 ── */
 async function make(name, tell) {
-  const get = async () => { const r = await fetch('media/card.mp4'); if (!r.ok) throw Error('card.mp4 ' + r.status); return r.blob(); };
+  const get = async () => { const r = await fetch('media/card.mp4?v=5343f177'); if (!r.ok) throw Error('card.mp4 ' + r.status); return r.blob(); };
   const text = name + '이가,2027년 승차권이 도착했습니다 열차가 출발합니다 열차에 탑승하셨습니다 새해가 밝았습니다';
   const [M, base] = await Promise.all([import(LIB), get(), document.fonts.load(`400 30px "Song Myung"`, text), document.fonts.load(`400 40px "East Sea Dokdo"`, text)]);
   const input = new M.Input({ source: new M.BlobSource(base), formats: [M.MP4] }), vt = await input.getPrimaryVideoTrack(), at = await input.getPrimaryAudioTrack(), total = await vt.computeDuration();

@@ -116,7 +116,7 @@ function words(v) {
   const [tail, l1, l2] = to ? ['', '2027년 승차권이', '도착했습니다'] : /께서$/.test(core) ? ['', '2027년 열차에', '탑승하셨습니다'] : stop || /야$/.test(core) ? ['', '2027년 열차가', '출발합니다'] : [josa, '2027년 열차에', '탑승하셨습니다'];
   return { tail, l1, l2, to, call: v + (stop ? '' : ',') };
 }
-function ride(at = 0) { const w = words(name); $('n1').textContent = name; $('josa').textContent = w.tail; $('said').textContent = `${w.l1} ${w.l2}`; $('n2').textContent = w.call; cls('board', 'long', name.length > 8); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
+function ride(at = 0) { const w = words(name), br = () => document.createElement('br'); $('board').firstElementChild.replaceChildren(name + w.tail, br(), `${w.l1} ${w.l2}`); $('end').querySelector('h2').replaceChildren(w.call + ' ', br(), '2027년 새해가 밝았습니다'); /* 문장을 통째로 써서, 예전 화면이 기기에 남아 있어도 멈추지 않습니다. */ cls('board', 'long', name.length > 8); plate(); $('ticket').classList.add('go'); $('ticket').inert = true; seek(at); Sound.play(true); }
 $('f').onsubmit = e => { e.preventDefault(); const v = tidy(); $('err').hidden = !!v; if (!v) return $('who').focus(); name = v; $('who').blur(); Sound.init(); unlock(); ride(jump); jump = 0; };
 $('who').oninput = () => { $('err').hidden = $('sent').hidden = $('url').hidden = true; name = tidy(); plate(); };
 $('again').onclick = () => { Sound.init(); unlock(); ride(); };
@@ -138,7 +138,7 @@ function invited() { const v = unpack(location.hash); if (!v || T >= 0) return; 
 addEventListener('hashchange', invited);
 
 let last = 0; const loop = now => { const dt = Math.min(.4, (now - last) / 1000 || 0); last = now; frame(dt); if (!rec) requestAnimationFrame(loop); };
-window.card = { words, address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
+window.card = { words, josa: v => words(v).tail, address, BOARD, FIN, END, seek, legs, scene, pose, ride, clips, frame, hold: v => held = v, record: v => { rec = true; ride(v); t = v; }, get T() { return T; }, get name() { return name; } }; // save.js와 점검에서 씁니다.
 plate(); stock(0); invited();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ name: $('who').value, T }));
 const boot = d => { if (d?.name) { $('who').value = d.name; name = tidy(); plate(); if (d.T >= 0) ride(d.T); } requestAnimationFrame(loop); };
